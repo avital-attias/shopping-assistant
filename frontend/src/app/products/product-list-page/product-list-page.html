@@ -33,8 +33,9 @@
 
   <div class="grid">
     @for (product of visibleProducts(); track product.id) {
-      <!-- [product]="product" passes the data into ProductCard's input -->
-      <app-product-card [product]="product" />
+      <!-- [product]="product" passes the data into ProductCard's input;
+           [recommended] = blue border + badge when the assistant recommended it -->
+      <app-product-card [product]="product" [recommended]="recommendedIds().has(product.id)" />
     } @empty {
       <p class="status">אין מוצרים להצגה.</p>
     }

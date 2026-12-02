@@ -5,6 +5,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ProductListPage } from './product-list-page';
 import { ProductSummary } from '../../models/product';
 import { environment } from '../../../environments/environment';
+import { ChatStore } from '../../services/chat-store';
 
 /** Builds a minimal product for the tests. */
 function product(id: number, subCategory: string, categoryName = 'הנעלה'): ProductSummary {
@@ -77,6 +78,28 @@ describe('ProductListPage', () => {
     expect(el.querySelectorAll('app-product-card').length).toBe(2);
     expect(el.querySelector('.breadcrumb .current')?.textContent).toContain('נעלי ספורט');
     http.verify(); // no extra request was sent
+  });
+
+  it('highlights the products the assistant recommended and shows them first', async () => {
+    await respond(PRODUCTS);
+
+    // The assistant recommends product 3 (through the shared ChatStore, like the chat panel does)
+    TestBed.inject(ChatStore).send('מגפיים');
+    http.expectOne(`${environment.apiUrl}/chat`).flush({
+      reply: 'מצאנו מגף אחד',
+      recommendedProducts: [{
+        id: 3, name: 'מוצר 3', brand: 'Stride', categoryCode: 'shoes', subCategory: 'מגפיים', gender: 'נשים',
+        color: 'חום', price: 100, salePrice: null, finalPrice: 100, isOnSale: false, sizesInStock: ['38'],
+        stockInRequestedSize: null,
+      }],
+    });
+    await fixture.whenStable();
+
+    const cards = Array.from(el.querySelectorAll('app-product-card'));
+    expect(cards[0].textContent).toContain('מוצר 3');                  // moved to the top
+    expect(cards[0].classList.contains('recommended')).toBe(true);     // blue border
+    expect(cards[0].textContent).toContain('מומלץ ע"י העוזר');          // badge
+    expect(cards.filter((card) => card.classList.contains('recommended')).length).toBe(1);
   });
 
   it('shows an error with a retry button when the API fails', async () => {

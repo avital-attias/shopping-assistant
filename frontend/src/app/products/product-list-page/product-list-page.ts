@@ -3,6 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 
 import { ProductSummary } from '../../models/product';
 import { CatalogApi } from '../../services/catalog-api';
+import { ChatStore } from '../../services/chat-store';
 import { ProductCard } from '../product-card/product-card';
 
 /**
@@ -19,6 +20,10 @@ import { ProductCard } from '../product-card/product-card';
 })
 export class ProductListPage {
   private readonly api = inject(CatalogApi);
+  private readonly chat = inject(ChatStore);
+
+  /** The ids the assistant recommended in its last answer (shared with the chat panel). */
+  protected readonly recommendedIds = this.chat.recommendedIds;
 
   /**
    * The ":code" part of the URL (/category/:code). Empty on the sale page.
@@ -69,11 +74,18 @@ export class ProductListPage {
     return [...new Set(this.allProducts().map(groupOf))].sort((a, b) => a.localeCompare(b, 'he'));
   });
 
-  /** The products after the filter — filtered here in the browser, no new request. */
+  /**
+   * The products after the filter — filtered here in the browser, no new request.
+   * Recommended products come first; the rest keep the API's order.
+   * ([...array] makes a copy first: sort() changes the array it is called on.
+   *  JavaScript's sort is stable, so products that compare equal keep their order.)
+   */
   protected readonly visibleProducts = computed(() => {
     const selected = this.selectedGroup();
     const groupOf = this.groupOf();
-    return selected ? this.allProducts().filter((p) => groupOf(p) === selected) : this.allProducts();
+    const recommended = this.recommendedIds();
+    const filtered = selected ? this.allProducts().filter((p) => groupOf(p) === selected) : this.allProducts();
+    return [...filtered].sort((a, b) => Number(recommended.has(b.id)) - Number(recommended.has(a.id)));
   });
 
   /** The page title for the breadcrumb: "מבצעים", or the category's Hebrew name. */
