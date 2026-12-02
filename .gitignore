@@ -1,0 +1,33 @@
+# ===== Secrets — never commit =====
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+*.pem
+*.key
+
+# ===== .NET (backend) =====
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# ===== Python (ai-service) =====
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# ===== Angular / Node (frontend) =====
+node_modules/
+dist/
+.angular/
+
+# ===== Editors / OS =====
+.vscode/*
+!.vscode/extensions.json
+.idea/
+Thumbs.db
+.DS_Store
