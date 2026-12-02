@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ShopApi.Data;
 using ShopApi.Dtos.Tools;
+using ShopApi.Models;
 
 namespace ShopApi.Services;
 
@@ -50,4 +51,81 @@ public class ProductSearchService(ShopDbContext db)
             minPrice,
             maxPrice);
     }
+
+    /// <summary>
+    /// Searches products that are in stock and match all the given filters.
+    /// </summary>
+    public async Task<SearchProductsResponse> SearchAsync(SearchProductsRequest request, CancellationToken ct)
+    {
+        var query = ApplyFilters(db.Products, request);
+
+        var total = await query.CountAsync(ct);
+
+        var size = request.Size;
+        var matches = await query
+            .OrderBy(p => p.FinalPrice).ThenBy(p => p.Id)
+            .Take(request.Limit)
+            .Select(p => new ProductMatchDto(
+                p.Id,
+                p.Name,
+                p.Brand,
+                p.Category.Code,
+                p.SubCategory,
+                p.Gender,
+                p.Color,
+                p.Price,
+                p.SalePrice,
+                p.FinalPrice,
+                p.SalePrice != null,
+                p.Sizes.Where(s => s.Stock > 0).OrderBy(s => s.SortOrder).Select(s => s.Size).ToList(),
+                size == null ? null : p.Sizes.Where(s => s.Size == size).Select(s => (int?)s.Stock).FirstOrDefault()))
+            .ToListAsync(ct);
+
+        return new SearchProductsResponse(total, matches);
+    }
+
+    /// <summary>
+    /// Adds a WHERE clause for every filter that was sent.
+    /// Builds the query only — nothing runs against the database here.
+    /// </summary>
+    private static IQueryable<Product> ApplyFilters(IQueryable<Product> query, SearchProductsRequest r)
+    {
+        // Stock rule — always applied: never offer something that cannot be bought.
+        if (!string.IsNullOrWhiteSpace(r.Size))
+            query = query.Where(p => p.Sizes.Any(s => s.Size == r.Size && s.Stock > 0));
+        else
+            query = query.Where(p => p.Sizes.Any(s => s.Stock > 0));
+
+        if (!string.IsNullOrWhiteSpace(r.Category))
+            query = query.Where(p => p.Category.Code == r.Category);
+
+        if (!string.IsNullOrWhiteSpace(r.SubCategory))
+            query = query.Where(p => p.SubCategory == r.SubCategory);
+
+        if (r.MinPrice is not null)
+            query = query.Where(p => p.FinalPrice >= r.MinPrice);
+
+        if (r.MaxPrice is not null)
+            query = query.Where(p => p.FinalPrice <= r.MaxPrice);
+
+        if (!string.IsNullOrWhiteSpace(r.Color))
+            query = query.Where(p => p.Color == r.Color);
+
+        // A unisex product suits everyone, so it matches any gender filter.
+        if (!string.IsNullOrWhiteSpace(r.Gender))
+            query = query.Where(p => p.Gender == r.Gender || p.Gender == Unisex);
+
+        if (r.OnSaleOnly == true)
+            query = query.Where(p => p.SalePrice != null);
+
+        if (!string.IsNullOrWhiteSpace(r.Text))
+            query = query.Where(p =>
+                p.Name.Contains(r.Text) ||
+                p.Description.Contains(r.Text) ||
+                p.SubCategory.Contains(r.Text));
+
+        return query;
+    }
+
+    private const string Unisex = "יוניסקס";
 }

@@ -34,4 +34,28 @@ Accept: application/json
 GET {{ShopApi_HostAddress}}/api/tools/catalog-options
 Accept: application/json
 
+### The assignment example: sport shoes, size 38, up to 300 (expected: ids 1, 2)
+POST {{ShopApi_HostAddress}}/api/tools/search-products
+Content-Type: application/json
+
+{ "subCategory": "נעלי ספורט", "size": "38", "maxPrice": 300 }
+
+### Babies, size 6-12M, up to 100
+POST {{ShopApi_HostAddress}}/api/tools/search-products
+Content-Type: application/json
+
+{ "category": "babies", "size": "6-12M", "maxPrice": 100 }
+
+### Kids items on sale, for girls (unisex items match too)
+POST {{ShopApi_HostAddress}}/api/tools/search-products
+Content-Type: application/json
+
+{ "category": "kids", "gender": "בנות", "onSaleOnly": true }
+
+### Invalid input (expected: 400)
+POST {{ShopApi_HostAddress}}/api/tools/search-products
+Content-Type: application/json
+
+{ "maxPrice": -5, "limit": 50 }
+
 ###
