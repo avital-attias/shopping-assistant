@@ -13,6 +13,9 @@ export const routes: Routes = [
   // /category/shoes, /category/kids, /category/babies — "code" reaches ProductListPage as an input
   { path: 'category/:code', component: ProductListPage },
 
+  // /sale — the same page component; "data" also reaches it as an input (onSale = true)
+  { path: 'sale', component: ProductListPage, data: { onSale: true } },
+
   // Any unknown URL goes back to the home page
   { path: '**', redirectTo: '' },
 ];

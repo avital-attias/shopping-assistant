@@ -7,13 +7,13 @@ import { ProductSummary } from '../../models/product';
 import { environment } from '../../../environments/environment';
 
 /** Builds a minimal product for the tests. */
-function product(id: number, subCategory: string): ProductSummary {
+function product(id: number, subCategory: string, categoryName = 'הנעלה'): ProductSummary {
   return {
     id,
     name: `מוצר ${id}`,
     brand: 'Stride',
     categoryCode: 'shoes',
-    categoryName: 'הנעלה',
+    categoryName,
     subCategory,
     price: 100,
     salePrice: null,
@@ -87,5 +87,55 @@ describe('ProductListPage', () => {
     fixture.detectChanges(); // the resource sends the new request on the next change detection
     await respond(PRODUCTS);
     expect(el.querySelectorAll('app-product-card').length).toBe(3);
+  });
+});
+
+/** The same component on the /sale route: data: { onSale: true } → onSale input. */
+describe('ProductListPage on the sale page', () => {
+  let fixture: ComponentFixture<ProductListPage>;
+  let http: HttpTestingController;
+  let el: HTMLElement;
+
+  const SALE = [
+    product(4, 'נעלי ספורט', 'הנעלה'),
+    product(24, 'שמלות', 'ילדים'),
+    product(38, 'שמלות', 'תינוקות'),
+  ];
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ProductListPage],
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
+
+    http = TestBed.inject(HttpTestingController);
+    fixture = TestBed.createComponent(ProductListPage);
+    fixture.componentRef.setInput('onSale', true); // no "code" — all categories
+    el = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+  });
+
+  it('asks the API for products on sale, without a category', async () => {
+    const req = http.expectOne((r) => r.url === `${environment.apiUrl}/products`);
+    expect(req.request.params.get('onSale')).toBe('true');
+    expect(req.request.params.has('category')).toBe(false);
+    req.flush(SALE);
+    await fixture.whenStable();
+
+    expect(el.querySelector('.breadcrumb')?.textContent).toContain('מבצעים');
+    expect(el.querySelectorAll('app-product-card').length).toBe(3);
+  });
+
+  it('groups the filter buttons by category, and filters by it', async () => {
+    http.expectOne((r) => r.url === `${environment.apiUrl}/products`).flush(SALE);
+    await fixture.whenStable();
+
+    const buttons = Array.from(el.querySelectorAll<HTMLButtonElement>('.filters button'));
+    expect(buttons.map((b) => b.textContent?.trim())).toEqual(['הכל', 'הנעלה', 'ילדים', 'תינוקות']);
+
+    buttons.find((b) => b.textContent?.trim() === 'ילדים')!.click();
+    await fixture.whenStable();
+    expect(el.querySelectorAll('app-product-card').length).toBe(1);
+    expect(el.querySelector('.breadcrumb .current')?.textContent).toContain('ילדים');
   });
 });

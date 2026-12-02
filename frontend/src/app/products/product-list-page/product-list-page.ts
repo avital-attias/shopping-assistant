@@ -1,11 +1,14 @@
 import { Component, computed, inject, input, linkedSignal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 
+import { ProductSummary } from '../../models/product';
 import { CatalogApi } from '../../services/catalog-api';
 import { ProductCard } from '../product-card/product-card';
 
 /**
- * A page that lists products in a grid: /category/shoes, /category/kids …
+ * A page that lists products in a grid. One component, two kinds of pages:
+ *   /category/shoes  → the products of one category  (code = "shoes")
+ *   /sale            → products on sale, all categories (onSale = true, from the route's data)
  * A "smart" component: it loads the data, then passes it to ProductCard for display.
  */
 @Component({
@@ -18,19 +21,23 @@ export class ProductListPage {
   private readonly api = inject(CatalogApi);
 
   /**
-   * The ":code" part of the URL (/category/:code).
-   * Filled automatically by the router, thanks to withComponentInputBinding() in app.config.ts.
+   * The ":code" part of the URL (/category/:code). Empty on the sale page.
+   * Route parameters and route data reach the inputs thanks to withComponentInputBinding().
    */
-  readonly code = input.required<string>();
+  readonly code = input<string>();
+
+  /** true on the sale page — set by data: { onSale: true } in app.routes.ts. */
+  readonly onSale = input(false);
 
   /**
    * rxResource = an async request whose state the template can read:
    *   isLoading() / error() / hasValue() / value() / reload()
-   * "params" is reactive: whenever code() changes (clicking another category),
+   * "params" is reactive: whenever code() or onSale() changes,
    * the old request is cancelled and the products are loaded again.
+   * Only the filters that apply are sent (undefined = not sent).
    */
   protected readonly products = rxResource({
-    params: () => ({ category: this.code() }),
+    params: () => ({ category: this.code(), onSale: this.onSale() || undefined }),
     stream: ({ params }) => this.api.getProducts(params),
   });
 
@@ -38,30 +45,43 @@ export class ProductListPage {
   private readonly allProducts = computed(() => (this.products.hasValue() ? this.products.value() : []));
 
   /**
-   * The selected sub-category filter (null = "הכל").
-   * linkedSignal = a writable signal that RESETS whenever its source changes:
-   * moving to another category clears the filter automatically.
+   * Which field the filter buttons group by:
+   * a category page → sub-category (נעלי ספורט, מגפיים…)
+   * the sale page   → category (הנעלה, ילדים, תינוקות) — sub-category names repeat across categories
    */
-  protected readonly selectedSubCategory = linkedSignal<string, string | null>({
-    source: this.code,
+  private readonly groupOf = computed<(p: ProductSummary) => string>(() =>
+    this.onSale() ? (p) => p.categoryName : (p) => p.subCategory,
+  );
+
+  /**
+   * The selected filter button (null = "הכל").
+   * linkedSignal = a writable signal that RESETS whenever its source changes:
+   * moving to another page clears the filter automatically.
+   */
+  protected readonly selectedGroup = linkedSignal<unknown, string | null>({
+    source: () => [this.code(), this.onSale()],
     computation: () => null,
   });
 
-  /** The distinct sub-categories of the loaded products, for the filter buttons. */
-  protected readonly subCategories = computed(() =>
-    [...new Set(this.allProducts().map((p) => p.subCategory))].sort((a, b) => a.localeCompare(b, 'he')),
-  );
-
-  /** The products after the sub-category filter — filtered here in the browser, no new request. */
-  protected readonly visibleProducts = computed(() => {
-    const selected = this.selectedSubCategory();
-    return selected ? this.allProducts().filter((p) => p.subCategory === selected) : this.allProducts();
+  /** The distinct groups of the loaded products, for the filter buttons. */
+  protected readonly groups = computed(() => {
+    const groupOf = this.groupOf();
+    return [...new Set(this.allProducts().map(groupOf))].sort((a, b) => a.localeCompare(b, 'he'));
   });
 
-  /** Hebrew category name for the breadcrumb (taken from the products themselves). */
-  protected readonly categoryName = computed(() => this.allProducts()[0]?.categoryName ?? '');
+  /** The products after the filter — filtered here in the browser, no new request. */
+  protected readonly visibleProducts = computed(() => {
+    const selected = this.selectedGroup();
+    const groupOf = this.groupOf();
+    return selected ? this.allProducts().filter((p) => groupOf(p) === selected) : this.allProducts();
+  });
 
-  protected selectSubCategory(subCategory: string | null): void {
-    this.selectedSubCategory.set(subCategory);
+  /** The page title for the breadcrumb: "מבצעים", or the category's Hebrew name. */
+  protected readonly title = computed(() =>
+    this.onSale() ? 'מבצעים' : (this.allProducts()[0]?.categoryName ?? ''),
+  );
+
+  protected selectGroup(group: string | null): void {
+    this.selectedGroup.set(group);
   }
 }

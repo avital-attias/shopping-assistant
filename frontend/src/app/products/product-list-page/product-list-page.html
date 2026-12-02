@@ -1,9 +1,9 @@
-<!-- Breadcrumb: הנעלה › נעלי ספורט -->
+<!-- Breadcrumb: הנעלה › נעלי ספורט   or   מבצעים › ילדים -->
 <nav class="breadcrumb">
-  <button type="button" class="crumb" (click)="selectSubCategory(null)">{{ categoryName() }}</button>
-  @if (selectedSubCategory(); as sub) {
+  <button type="button" class="crumb" (click)="selectGroup(null)">{{ title() }}</button>
+  @if (selectedGroup(); as group) {
     <span class="separator">›</span>
-    <span class="crumb current">{{ sub }}</span>
+    <span class="crumb current">{{ group }}</span>
   }
 </nav>
 
@@ -17,14 +17,14 @@
     <button type="button" (click)="products.reload()">נסו שוב</button>
   </div>
 } @else {
-  <!-- Sub-category filter buttons -->
+  <!-- Filter buttons: sub-categories on a category page, categories on the sale page -->
   <div class="filters">
-    <button type="button" [class.active]="selectedSubCategory() === null" (click)="selectSubCategory(null)">
+    <button type="button" [class.active]="selectedGroup() === null" (click)="selectGroup(null)">
       הכל
     </button>
-    @for (sub of subCategories(); track sub) {
-      <button type="button" [class.active]="selectedSubCategory() === sub" (click)="selectSubCategory(sub)">
-        {{ sub }}
+    @for (group of groups(); track group) {
+      <button type="button" [class.active]="selectedGroup() === group" (click)="selectGroup(group)">
+        {{ group }}
       </button>
     }
   </div>
