@@ -1,0 +1,22 @@
+"""
+Settings of the AI service (like appsettings.json + IConfiguration in .NET).
+
+Where a value comes from, highest priority first:
+  1. an environment variable   (e.g. DOTNET_API_URL=...)  ← used in the cloud
+  2. the .env file             (local development, never committed)
+  3. the default written below
+"""
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    # Where the .NET API lives. Its /api/tools/... endpoints are the assistant's tools.
+    dotnet_api_url: str = "http://localhost:5280/api"
+
+    # How to load the values: also read the .env file (if it exists).
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+
+
+# One shared instance for the whole service (like a Singleton in DI)
+settings = Settings()
