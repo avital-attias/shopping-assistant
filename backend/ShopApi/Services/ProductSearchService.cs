@@ -81,7 +81,46 @@ public class ProductSearchService(ShopDbContext db)
                 size == null ? null : p.Sizes.Where(s => s.Size == size).Select(s => (int?)s.Stock).FirstOrDefault()))
             .ToListAsync(ct);
 
-        return new SearchProductsResponse(total, matches);
+        // Nothing found — explain which filter is "to blame".
+        var nearMisses = total == 0 ? await GetNearMissesAsync(request, ct) : null;
+
+        return new SearchProductsResponse(total, matches, nearMisses);
+    }
+
+    /// <summary>
+    /// For every filter that was sent, re-runs the search without that one filter
+    /// and reports how many products would match and the cheapest price.
+    /// Example: sport shoes, size 38, up to 200 → 0 results, but without maxPrice → 2 (from 249).
+    /// </summary>
+    private async Task<List<NearMissDto>> GetNearMissesAsync(SearchProductsRequest r, CancellationToken ct)
+    {
+        // Each entry: the filter's name, whether it was sent, and a copy of the request without it.
+        // "with" creates a new record with one property changed — the original stays untouched.
+        (string Name, bool IsSet, SearchProductsRequest Relaxed)[] candidates =
+        [
+            ("category",    !string.IsNullOrWhiteSpace(r.Category),    r with { Category = null }),
+            ("subCategory", !string.IsNullOrWhiteSpace(r.SubCategory), r with { SubCategory = null }),
+            ("size",        !string.IsNullOrWhiteSpace(r.Size),        r with { Size = null }),
+            ("minPrice",    r.MinPrice is not null,                    r with { MinPrice = null }),
+            ("maxPrice",    r.MaxPrice is not null,                    r with { MaxPrice = null }),
+            ("color",       !string.IsNullOrWhiteSpace(r.Color),       r with { Color = null }),
+            ("gender",      !string.IsNullOrWhiteSpace(r.Gender),      r with { Gender = null }),
+            ("onSaleOnly",  r.OnSaleOnly == true,                      r with { OnSaleOnly = null }),
+            ("text",        !string.IsNullOrWhiteSpace(r.Text),        r with { Text = null }),
+        ];
+
+        var result = new List<NearMissDto>();
+
+        // Sequential on purpose: a DbContext cannot run two queries at the same time.
+        foreach (var (name, isSet, relaxed) in candidates.Where(c => c.IsSet))
+        {
+            var query = ApplyFilters(db.Products, relaxed);
+            var count = await query.CountAsync(ct);
+            var cheapest = count > 0 ? await query.MinAsync(p => (decimal?)p.FinalPrice, ct) : null;
+            result.Add(new NearMissDto(name, count, cheapest));
+        }
+
+        return result;
     }
 
     /// <summary>

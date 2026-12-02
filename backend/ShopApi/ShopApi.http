@@ -52,6 +52,18 @@ Content-Type: application/json
 
 { "category": "kids", "gender": "בנות", "onSaleOnly": true }
 
+### No match — over budget (expected: empty + nearMisses: without maxPrice → 2, from 249)
+POST {{ShopApi_HostAddress}}/api/tools/search-products
+Content-Type: application/json
+
+{ "subCategory": "נעלי ספורט", "size": "38", "maxPrice": 200 }
+
+### No match — size does not exist (expected: empty + nearMisses: without size → boots in other sizes)
+POST {{ShopApi_HostAddress}}/api/tools/search-products
+Content-Type: application/json
+
+{ "subCategory": "מגפיים", "size": "46" }
+
 ### Invalid input (expected: 400)
 POST {{ShopApi_HostAddress}}/api/tools/search-products
 Content-Type: application/json
