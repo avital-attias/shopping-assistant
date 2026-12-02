@@ -1,0 +1,35 @@
+// These styles apply only inside the Header component (Angular scopes them automatically)
+
+.header {
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  gap: 48px;
+  padding: 0 32px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.logo {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.nav {
+  display: flex;
+  gap: 28px;
+
+  // SCSS nesting: "a" inside ".nav" — the same as writing ".nav a"
+  a {
+    padding: 6px 0;
+    border-bottom: 2px solid transparent;
+    color: var(--color-muted);
+
+    // "&" means "this same element": a:hover, a.active
+    &:hover,
+    &.active {
+      color: var(--color-text);
+      border-bottom-color: var(--color-text);
+    }
+  }
+}

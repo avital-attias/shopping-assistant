@@ -1,0 +1,12 @@
+<header class="header">
+  <!-- routerLink: navigates inside the app without reloading the page -->
+  <a class="logo" routerLink="/">SHOP</a>
+
+  <nav class="nav">
+    <!-- @for repeats the <a> for each item in navItems ("track" = unique key, like a React key) -->
+    @for (item of navItems; track item.link) {
+      <!-- routerLinkActive adds the CSS class "active" while this link's page is open -->
+      <a [routerLink]="item.link" routerLinkActive="active">{{ item.label }}</a>
+    }
+  </nav>
+</header>
