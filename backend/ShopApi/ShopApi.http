@@ -3,4 +3,8 @@
 GET {{ShopApi_HostAddress}}/weatherforecast/
 Accept: application/json
 
+### Health check — is the API up and connected to the database?
+GET {{ShopApi_HostAddress}}/api/health
+Accept: application/json
+
 ###
