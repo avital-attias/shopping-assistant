@@ -9,6 +9,7 @@ from contextlib import asynccontextmanager
 import httpx
 from fastapi import FastAPI, HTTPException, Request
 from google import genai
+from google.genai import types
 
 from app.assistant import AssistantBusyError, ShoppingAssistant
 from app.chat_models import ChatRequest, ChatResponse
@@ -29,7 +30,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.dotnet_tools = DotnetToolsClient(http)
 
         # One Gemini client for the whole service too (like a Singleton). The key is read only here.
-        gemini = genai.Client(api_key=settings.gemini_api_key.get_secret_value())
+        # timeout (in milliseconds): without it a call to a busy model can hang for minutes.
+        # Google answers a call that ran out of time with 504, which the assistant retries.
+        gemini = genai.Client(
+            api_key=settings.gemini_api_key.get_secret_value(),
+            http_options=types.HttpOptions(timeout=20_000),
+        )
         app.state.assistant = ShoppingAssistant(gemini, settings.gemini_model, app.state.dotnet_tools)
 
         yield  # ← the service runs here, handling requests

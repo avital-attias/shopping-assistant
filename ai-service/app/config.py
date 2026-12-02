@@ -21,7 +21,8 @@ class Settings(BaseSettings):
 
     # Which Gemini model answers the customers (GEMINI_MODEL) — changeable without touching code.
     # A fixed version (not "latest"), so the assistant's behavior doesn't change behind our back.
-    gemini_model: str = "gemini-3.6-flash"
+    # flash-lite: answers in a few seconds; the bigger Flash models were often overloaded (503/504) in testing.
+    gemini_model: str = "gemini-3.5-flash-lite"
 
     # How to load the values: also read the .env file (if it exists).
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
