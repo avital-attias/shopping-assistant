@@ -4,4 +4,28 @@
 GET {{ShopApi_HostAddress}}/api/health
 Accept: application/json
 
+### All categories (expected: 3)
+GET {{ShopApi_HostAddress}}/api/categories
+Accept: application/json
+
+### All products (expected: 50)
+GET {{ShopApi_HostAddress}}/api/products
+Accept: application/json
+
+### Products in one category
+GET {{ShopApi_HostAddress}}/api/products?category=shoes
+Accept: application/json
+
+### Products on sale in one category
+GET {{ShopApi_HostAddress}}/api/products?category=kids&onSale=true
+Accept: application/json
+
+### One product with stock per size (id 1 = נעל ריצה לייט)
+GET {{ShopApi_HostAddress}}/api/products/1
+Accept: application/json
+
+### Product that does not exist (expected: 404)
+GET {{ShopApi_HostAddress}}/api/products/999
+Accept: application/json
+
 ###
