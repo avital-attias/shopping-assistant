@@ -14,6 +14,16 @@ builder.Services.AddDbContext<ShopDbContext>(options =>
 // Business logic for the AI tools. Scoped = one instance per request (like the DbContext it uses).
 builder.Services.AddScoped<ProductSearchService>();
 
+// CORS: which websites (origins) may call this API from a browser.
+// The list comes from configuration ("Cors:AllowedOrigins"), so the cloud
+// site's address can be added later with an environment variable — no code change.
+var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [];
+builder.Services.AddCors(options =>
+    options.AddPolicy("Frontend", policy =>
+        policy.WithOrigins(allowedOrigins)
+              .AllowAnyHeader()
+              .AllowAnyMethod()));
+
 builder.Services.AddControllers();
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
@@ -27,6 +37,10 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+// Must come before the endpoints (MapControllers) so CORS headers are added
+// to every API response, including browser "preflight" OPTIONS requests.
+app.UseCors("Frontend");
 
 app.UseAuthorization();
 
