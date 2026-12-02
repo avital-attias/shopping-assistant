@@ -1,0 +1,37 @@
+<!-- @let: a local variable inside the template (reads the signal once) -->
+@let p = product();
+
+<article class="card">
+  <!-- No real images in the catalog yet: a colored placeholder per category -->
+  <div class="image" [attr.data-category]="p.categoryCode">
+    <span>{{ p.subCategory }}</span>
+
+    @if (p.isOnSale) {
+      <span class="badge sale">מבצע</span>
+    }
+    @if (recommended()) {
+      <span class="badge recommended">מומלץ ע"י העוזר</span>
+    }
+  </div>
+
+  <div class="body">
+    <h3 class="name">{{ p.name }}</h3>
+    <div class="brand">{{ p.brand }}</div>
+
+    <div class="price">
+      <!-- "number" pipe formats the number: 249.00 → 249 -->
+      <span class="final" [class.on-sale]="p.isOnSale">{{ p.finalPrice | number: '1.0-2' }} ₪</span>
+      @if (p.isOnSale) {
+        <span class="original">{{ p.price | number: '1.0-2' }} ₪</span>
+      }
+    </div>
+
+    <div class="sizes">
+      @if (sizeRange(); as range) {
+        {{ range }}
+      } @else {
+        <span class="out-of-stock">אזל מהמלאי</span>
+      }
+    </div>
+  </div>
+</article>

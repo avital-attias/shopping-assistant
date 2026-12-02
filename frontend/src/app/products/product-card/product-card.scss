@@ -1,0 +1,89 @@
+// :host = the <app-product-card> element itself
+:host {
+  display: block;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--color-bg);
+  transition: box-shadow 0.15s, border-color 0.15s;
+
+  &:hover {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  }
+}
+
+// Set by host: { '[class.recommended]': ... } in product-card.ts
+:host(.recommended) {
+  border: 2px solid var(--color-primary);
+}
+
+.image {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-muted);
+  font-size: 0.95rem;
+  background: var(--color-bg-soft);
+
+  // A soft color per category (the attribute is set in the template)
+  &[data-category='shoes'] { background: #eef2f7; }
+  &[data-category='kids'] { background: #fdf6e3; }
+  &[data-category='babies'] { background: #fceff3; }
+}
+
+.badge {
+  position: absolute;
+  top: 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: white;
+
+  // inset-inline-start = right side in RTL, end = left side
+  &.sale { inset-inline-start: 8px; background: var(--color-sale); }
+  &.recommended { inset-inline-end: 8px; background: var(--color-primary); }
+}
+
+.body {
+  padding: 12px 14px 14px;
+}
+
+.name {
+  margin: 0 0 2px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.brand {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+
+.price {
+  margin-top: 8px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+
+  .final {
+    font-weight: 700;
+    &.on-sale { color: var(--color-sale); }
+  }
+
+  .original {
+    color: var(--color-muted);
+    font-size: 0.85rem;
+    text-decoration: line-through;
+  }
+}
+
+.sizes {
+  margin-top: 4px;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+
+  .out-of-stock { color: var(--color-sale); }
+}
