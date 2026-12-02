@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
 using ShopApi.Data;
 using ShopApi.Services;
 
@@ -31,9 +32,13 @@ builder.Services.AddOpenApi();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+// API documentation — only in Development (not exposed in production):
+//   /openapi/v1.json  the machine-readable description of all endpoints
+//   /scalar           a web page that shows it and lets you send requests
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.MapScalarApiReference();
 }
 
 app.UseHttpsRedirection();
