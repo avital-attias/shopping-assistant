@@ -1,0 +1,7 @@
+# Python packages for the AI service (like PackageReference in a .csproj).
+# Install with:  .venv\Scripts\pip install -r requirements.txt
+# "==" pins an exact version, so every machine (and the cloud) installs the same thing.
+fastapi==0.165.0            # web API framework (like ASP.NET Core)
+uvicorn==0.55.0             # the web server that runs the app (like Kestrel)
+httpx==0.29.0               # HTTP client for calling the .NET API (like HttpClient)
+pydantic-settings==2.16.3   # reads settings from .env / environment variables (like IConfiguration)
