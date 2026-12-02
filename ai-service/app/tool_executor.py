@@ -22,9 +22,9 @@ MAX_RECOMMENDATIONS = 5
 class ToolExecutor:
     def __init__(self, dotnet_tools: DotnetToolsClient) -> None:
         self._dotnet_tools = dotnet_tools
-        # Every product id that search_products returned in this request.
+        # Every product that search_products returned in this request, by id (like Dictionary<int, ...>).
         # Only these ids may be recommended — the model cannot invent products.
-        self._found_ids: set[int] = set()
+        self._found_products: dict[int, dict[str, Any]] = {}
         # The accepted recommendations, read by the chat endpoint at the end
         self.recommended_ids: list[int] = []
 
@@ -54,17 +54,23 @@ class ToolExecutor:
 
         result = await self._dotnet_tools.search_products(filters)
 
-        # Remember the ids that really exist in the store and in stock
-        self._found_ids.update(match["id"] for match in result["matches"])
+        # Remember the products that really exist in the store and are in stock
+        for match in result["matches"]:
+            self._found_products[match["id"]] = match
         return result
+
+    @property
+    def recommended_products(self) -> list[dict[str, Any]]:
+        """The full details (from .NET) of the recommended products, in the recommended order."""
+        return [self._found_products[product_id] for product_id in self.recommended_ids]
 
     def _recommend_products(self, args: dict[str, Any]) -> dict[str, Any]:
         requested = [int(product_id) for product_id in args.get("productIds", [])]
 
         # dict.fromkeys removes duplicates and keeps the order (like .Distinct() in LINQ)
         unique = list(dict.fromkeys(requested))
-        accepted = [product_id for product_id in unique if product_id in self._found_ids][:MAX_RECOMMENDATIONS]
-        rejected = [product_id for product_id in unique if product_id not in self._found_ids]
+        accepted = [product_id for product_id in unique if product_id in self._found_products][:MAX_RECOMMENDATIONS]
+        rejected = [product_id for product_id in unique if product_id not in self._found_products]
 
         if not accepted:
             return {

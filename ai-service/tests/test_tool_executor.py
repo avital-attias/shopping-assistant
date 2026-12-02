@@ -79,6 +79,8 @@ def test_recommend_accepts_only_ids_that_were_found():
     assert result["recommendedIds"] == [2, 1]   # order kept, duplicate removed
     assert result["rejectedIds"] == [99]        # 99 was never found → invented
     assert executor.recommended_ids == [2, 1]
+    # The details come from the search results (.NET), in the recommended order
+    assert [product["name"] for product in executor.recommended_products] == ["product 2", "product 1"]
 
 
 def test_recommend_before_any_search_is_rejected():
