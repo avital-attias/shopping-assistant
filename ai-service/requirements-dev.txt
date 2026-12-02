@@ -1,0 +1,4 @@
+# Extra packages needed only for development and tests (not in the cloud image).
+# Install with:  .venv\Scripts\pip install -r requirements-dev.txt
+-r requirements.txt   # everything the service itself needs
+pytest==9.2.0         # test runner (like xUnit / NUnit)
