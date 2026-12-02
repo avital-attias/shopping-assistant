@@ -28,4 +28,10 @@ Accept: application/json
 GET {{ShopApi_HostAddress}}/api/products/999
 Accept: application/json
 
+# ===================== AI tools =====================
+
+### What the store sells: categories, sub-categories, sizes, colors…
+GET {{ShopApi_HostAddress}}/api/tools/catalog-options
+Accept: application/json
+
 ###
