@@ -7,10 +7,16 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 import httpx
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request
+from google import genai
 
+from app.assistant import AssistantBusyError, ShoppingAssistant
+from app.chat_models import ChatRequest, ChatResponse
 from app.config import settings
 from app.dotnet_tools import DotnetToolsClient
+
+BUSY_MESSAGE = "העוזר עמוס כרגע, נסו שוב בעוד רגע."
+DOTNET_DOWN_MESSAGE = "לא ניתן לגשת כרגע לנתוני החנות, נסו שוב בעוד רגע."
 
 
 @asynccontextmanager
@@ -21,7 +27,14 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     async with httpx.AsyncClient(base_url=settings.dotnet_api_url, timeout=10.0) as http:
         app.state.http = http
         app.state.dotnet_tools = DotnetToolsClient(http)
+
+        # One Gemini client for the whole service too (like a Singleton). The key is read only here.
+        gemini = genai.Client(api_key=settings.gemini_api_key.get_secret_value())
+        app.state.assistant = ShoppingAssistant(gemini, settings.gemini_model, app.state.dotnet_tools)
+
         yield  # ← the service runs here, handling requests
+
+        await gemini.aio.aclose()  # close Gemini's connections when the service stops
     # Leaving "async with" closes the HTTP client and its connections.
 
 
@@ -39,3 +52,23 @@ async def health() -> dict[str, str]:
         dotnet_status = "unreachable"
 
     return {"status": "healthy", "dotnetApiUrl": settings.dotnet_api_url, "dotnetApi": dotnet_status}
+
+
+# POST /chat — the whole conversation in, the assistant's reply + recommended products out.
+# FastAPI validates the body against ChatRequest first (422 if invalid), like [ApiController] in .NET.
+# response_model_by_alias: the JSON uses the camelCase names (recommendedProducts).
+@app.post("/chat", response_model=ChatResponse, response_model_by_alias=True)
+async def chat(body: ChatRequest, request: Request) -> ChatResponse:
+    assistant: ShoppingAssistant = request.app.state.assistant
+    messages = [message.model_dump() for message in body.messages]  # Pydantic objects → plain dicts
+
+    try:
+        reply = await assistant.answer(messages)
+    except AssistantBusyError:
+        # 503 = Service Unavailable: Gemini is busy even after retrying
+        raise HTTPException(status_code=503, detail=BUSY_MESSAGE)
+    except httpx.HTTPError:
+        # .NET is down or failing (any error the tool executor did not turn into a message for the model)
+        raise HTTPException(status_code=502, detail=DOTNET_DOWN_MESSAGE)
+
+    return ChatResponse(reply=reply.text, recommended_products=reply.recommended_products)
