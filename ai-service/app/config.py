@@ -7,12 +7,21 @@ Where a value comes from, highest priority first:
   3. the default written below
 """
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     # Where the .NET API lives. Its /api/tools/... endpoints are the assistant's tools.
     dotnet_api_url: str = "http://localhost:5280/api"
+
+    # Google AI Studio API key (GEMINI_API_KEY). No default — the service will not start without it.
+    # SecretStr hides the value when printed or logged: it shows "**********" instead of the key.
+    gemini_api_key: SecretStr
+
+    # Which Gemini model answers the customers (GEMINI_MODEL) — changeable without touching code.
+    # A fixed version (not "latest"), so the assistant's behavior doesn't change behind our back.
+    gemini_model: str = "gemini-3.6-flash"
 
     # How to load the values: also read the .env file (if it exists).
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
