@@ -15,6 +15,21 @@
   padding: 24px 32px;
 }
 
-.placeholder {
-  color: var(--color-muted);
+// Narrow screens (tablet / phone): one column — products first, the chat below them
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+    height: auto;
+  }
+
+  .page {
+    order: 1;   // show before the chat, although the chat comes first in the HTML
+    overflow-y: visible;
+    padding: 16px;
+  }
+
+  .chat-column {
+    order: 2;
+    height: 480px;
+  }
 }

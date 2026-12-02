@@ -33,3 +33,21 @@
     }
   }
 }
+
+// Phones: smaller spacing so the logo and the 4 links fit the screen width
+@media (max-width: 600px) {
+  .header {
+    gap: 16px;
+    padding: 0 16px;
+  }
+
+  .logo {
+    font-size: 1.3rem;
+    letter-spacing: 1px;
+  }
+
+  .nav {
+    gap: 14px;
+    font-size: 0.95rem;
+  }
+}

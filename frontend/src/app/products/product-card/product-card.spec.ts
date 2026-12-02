@@ -44,7 +44,7 @@ describe('ProductCard', () => {
     expect(el.querySelector('.brand')?.textContent).toContain('Stride');
     expect(el.querySelector('.final')?.textContent).toContain('249');
     expect(el.querySelector('.original')).toBeNull();
-    expect(el.querySelector('.sizes')?.textContent).toContain('מידות 36–41');
+    expect(el.querySelector('.sizes')?.textContent).toContain('מידות 36 עד 41');
   });
 
   it('shows the sale price, the crossed-out original price and a sale badge', async () => {

@@ -1,10 +1,18 @@
 import { Routes } from '@angular/router';
 
+import { ProductListPage } from './products/product-list-page/product-list-page';
+
 /**
  * The site's pages: which component is shown for which URL.
- * Empty for now — the category and sale pages are added in step 4.
+ * Like [Route] attributes in .NET — ":code" is a parameter, like {id}.
  */
 export const routes: Routes = [
-  // Temporary: any unknown URL (e.g. /category/shoes before it exists) goes back to the home page
+  // The home page shows the shoes category
+  { path: '', redirectTo: 'category/shoes', pathMatch: 'full' },
+
+  // /category/shoes, /category/kids, /category/babies — "code" reaches ProductListPage as an input
+  { path: 'category/:code', component: ProductListPage },
+
+  // Any unknown URL goes back to the home page
   { path: '**', redirectTo: '' },
 ];

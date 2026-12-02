@@ -1,0 +1,42 @@
+<!-- Breadcrumb: הנעלה › נעלי ספורט -->
+<nav class="breadcrumb">
+  <button type="button" class="crumb" (click)="selectSubCategory(null)">{{ categoryName() }}</button>
+  @if (selectedSubCategory(); as sub) {
+    <span class="separator">›</span>
+    <span class="crumb current">{{ sub }}</span>
+  }
+</nav>
+
+<!-- The three states of the request: loading / error / data -->
+@if (products.isLoading()) {
+  <p class="status">טוען מוצרים…</p>
+} @else if (products.error()) {
+  <div class="status error">
+    לא ניתן לטעון את המוצרים כרגע.
+    <!-- (click) = event binding: calls a method when the button is clicked -->
+    <button type="button" (click)="products.reload()">נסו שוב</button>
+  </div>
+} @else {
+  <!-- Sub-category filter buttons -->
+  <div class="filters">
+    <button type="button" [class.active]="selectedSubCategory() === null" (click)="selectSubCategory(null)">
+      הכל
+    </button>
+    @for (sub of subCategories(); track sub) {
+      <button type="button" [class.active]="selectedSubCategory() === sub" (click)="selectSubCategory(sub)">
+        {{ sub }}
+      </button>
+    }
+  </div>
+
+  <p class="count">{{ visibleProducts().length }} מוצרים</p>
+
+  <div class="grid">
+    @for (product of visibleProducts(); track product.id) {
+      <!-- [product]="product" passes the data into ProductCard's input -->
+      <app-product-card [product]="product" />
+    } @empty {
+      <p class="status">אין מוצרים להצגה.</p>
+    }
+  </div>
+}

@@ -25,11 +25,14 @@ export class ProductCard {
   /** Marked by the shopping assistant (blue border + badge). Optional, default false. */
   readonly recommended = input(false);
 
-  /** "36–41", a single size, or null when nothing is in stock. */
+  /**
+   * "מידות 36 עד 41", a single size, or null when nothing is in stock.
+   * "עד" rather than a dash: in right-to-left text "36–41" would be displayed as "41–36".
+   */
   protected readonly sizeRange = computed(() => {
     const sizes = this.product().availableSizes;
     if (sizes.length === 0) return null;
     if (sizes.length === 1) return sizes[0] === 'אחידה' ? 'מידה אחידה' : `מידה ${sizes[0]}`;
-    return `מידות ${sizes[0]}–${sizes[sizes.length - 1]}`;
+    return `מידות ${sizes[0]} עד ${sizes[sizes.length - 1]}`;
   });
 }

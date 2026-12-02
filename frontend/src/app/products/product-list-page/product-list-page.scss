@@ -1,0 +1,90 @@
+:host {
+  display: block;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  font-size: 0.95rem;
+
+  .crumb {
+    padding: 0;
+    border: none;
+    background: none;
+    font: inherit;
+    color: var(--color-muted);
+    cursor: pointer;
+
+    &.current {
+      color: var(--color-text);
+      font-weight: 600;
+      cursor: default;
+    }
+  }
+
+  .separator {
+    color: var(--color-muted);
+  }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  button {
+    padding: 6px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-bg);
+    font: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--color-text);
+    }
+
+    &.active {
+      background: var(--color-text);
+      border-color: var(--color-text);
+      color: white;
+    }
+  }
+}
+
+.count {
+  margin: 16px 0 12px;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+}
+
+// auto-fill: as many 200px+ columns as fit — 1 on a phone, 4–5 on a wide screen
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.status {
+  color: var(--color-muted);
+
+  &.error {
+    color: var(--color-sale);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    button {
+      padding: 6px 12px;
+      border: 1px solid currentColor;
+      border-radius: var(--radius);
+      background: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+  }
+}
