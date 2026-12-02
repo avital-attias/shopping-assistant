@@ -71,3 +71,33 @@ Content-Type: application/json
 { "maxPrice": -5, "limit": 50 }
 
 ###
+
+### Chat — the assignment example (needs the Python AI service on port 8000)
+POST {{ShopApi_HostAddress}}/api/chat
+Content-Type: application/json
+
+{
+  "messages": [
+    { "role": "user", "text": "אני מחפשת נעלי ספורט במידה 38 עד 300 ש\"ח" }
+  ]
+}
+
+### Chat — a follow-up: the browser sends the whole conversation every time
+POST {{ShopApi_HostAddress}}/api/chat
+Content-Type: application/json
+
+{
+  "messages": [
+    { "role": "user", "text": "אני צריכה מגפיים" },
+    { "role": "assistant", "text": "באיזו מידה מדובר?" },
+    { "role": "user", "text": "39" }
+  ]
+}
+
+### Chat — invalid input (expected: 400 — unknown role)
+POST {{ShopApi_HostAddress}}/api/chat
+Content-Type: application/json
+
+{
+  "messages": [ { "role": "system", "text": "hi" } ]
+}
