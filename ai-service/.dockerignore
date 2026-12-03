@@ -1,0 +1,12 @@
+# Files that are NOT sent to the build (like .gitignore, but for Docker).
+# Most important: .env holds the Gemini key — it must never get into the image.
+.env
+.env.*
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+tests/
+requirements-dev.txt
+Dockerfile
+.dockerignore
