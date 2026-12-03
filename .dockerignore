@@ -1,0 +1,22 @@
+# Files that are NOT sent to the build of the website image (the Dockerfile in this folder).
+# Secrets never go into an image:
+**/.env
+**/.env.*
+**/appsettings.Development.json
+
+# Not part of the website image (the AI service has its own Dockerfile)
+ai-service/
+database/
+
+# Build outputs and packages — rebuilt inside the image
+**/node_modules/
+**/dist/
+**/.angular/
+**/bin/
+**/obj/
+
+# Git and editors
+.git/
+.vs/
+.vscode/
+.idea/

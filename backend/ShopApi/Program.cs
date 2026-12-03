@@ -61,6 +61,21 @@ app.UseCors("Frontend");
 
 app.UseAuthorization();
 
+// The Angular site's files (index.html, JS, CSS, product images) from the wwwroot folder.
+// In the cloud image the Dockerfile copies the built site there; locally there is no wwwroot,
+// so nothing changes (Angular keeps running on its own with ng serve).
+//   UseDefaultFiles: "/" → "/index.html"     UseStaticFiles: serves the files themselves
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.MapControllers();
+
+// An unknown /api/... address is a real 404 (not the site's page)
+app.MapFallback("/api/{**rest}", () => Results.NotFound());
+
+// Any other address that is not a file (e.g. /category/shoes, /sale) is a page of the Angular app:
+// return index.html, and Angular's router shows the right page. Without this, refreshing
+// the browser on /category/shoes would give 404.
+app.MapFallbackToFile("index.html");
 
 app.Run();
