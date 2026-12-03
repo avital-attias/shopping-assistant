@@ -4,6 +4,7 @@ Run it with:  .venv\\Scripts\\uvicorn app.main:app --port 8000
 """
 
 import logging
+import ssl
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -38,9 +39,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         # One Gemini client for the whole service too (like a Singleton). The key is read only here.
         # timeout (in milliseconds): without it a call to a busy model can hang for minutes.
         # Google answers a call that ran out of time with 504, which the assistant retries.
+        # verify: trust the certificates the operating system trusts (on Windows, its certificate store).
+        # Without it, a machine whose antivirus or network filter inspects HTTPS fails with
+        # CERTIFICATE_VERIFY_FAILED; in the cloud the system certificates are used as usual.
         gemini = genai.Client(
             api_key=settings.gemini_api_key.get_secret_value(),
-            http_options=types.HttpOptions(timeout=20_000),
+            http_options=types.HttpOptions(
+                timeout=20_000,
+                async_client_args={"verify": ssl.create_default_context()},
+            ),
         )
         app.state.assistant = ShoppingAssistant(gemini, settings.gemini_model, app.state.dotnet_tools)
 
