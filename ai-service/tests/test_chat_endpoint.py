@@ -10,7 +10,9 @@ import httpx
 from fastapi.testclient import TestClient
 
 from app.assistant import AssistantBusyError, AssistantReply
-from app.main import BUSY_MESSAGE, DOTNET_DOWN_MESSAGE, app
+from google.genai import errors
+
+from app.main import AI_FAILED_MESSAGE, BUSY_MESSAGE, DOTNET_DOWN_MESSAGE, app
 
 client = TestClient(app)
 
@@ -62,6 +64,15 @@ def test_a_dotnet_failure_returns_502():
     response = client.post("/chat", json=QUESTION)
     assert response.status_code == 502
     assert response.json()["detail"] == DOTNET_DOWN_MESSAGE
+
+
+def test_any_other_gemini_error_returns_502_instead_of_crashing():
+    # e.g. a network filter answers 418 instead of Google
+    blocked = errors.ClientError(418, {"error": {"code": 418, "message": "blocked", "status": "BLOCKED"}})
+    use_assistant(FakeAssistant(error=blocked))
+    response = client.post("/chat", json=QUESTION)
+    assert response.status_code == 502
+    assert response.json()["detail"] == AI_FAILED_MESSAGE
 
 
 def test_invalid_requests_are_rejected_before_the_assistant_runs():

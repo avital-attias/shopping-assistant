@@ -3,12 +3,14 @@ The AI service:
 Run it with:  .venv\\Scripts\\uvicorn app.main:app --port 8000
 """
 
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 import httpx
 from fastapi import FastAPI, HTTPException, Request
 from google import genai
+from google.genai import errors as genai_errors
 from google.genai import types
 
 from app.assistant import AssistantBusyError, ShoppingAssistant
@@ -18,6 +20,10 @@ from app.dotnet_tools import DotnetToolsClient
 
 BUSY_MESSAGE = "העוזר עמוס כרגע, נסו שוב בעוד רגע."
 DOTNET_DOWN_MESSAGE = "לא ניתן לגשת כרגע לנתוני החנות, נסו שוב בעוד רגע."
+AI_FAILED_MESSAGE = "לא הצלחנו לעבד את הבקשה, נסו לנסח אותה מחדש."
+
+# Writes to the service's log (like ILogger<T> in .NET)
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
@@ -76,5 +82,10 @@ async def chat(body: ChatRequest, request: Request) -> ChatResponse:
     except httpx.HTTPError:
         # .NET is down or failing (any error the tool executor did not turn into a message for the model)
         raise HTTPException(status_code=502, detail=DOTNET_DOWN_MESSAGE)
+    except genai_errors.APIError as error:
+        # Any other answer from Gemini's side (e.g. a network filter blocked the request, or a bad request):
+        # log it for us, and give the customer an orderly message instead of a 500 crash.
+        logger.error("Gemini request failed: %s %s", error.code, error.status)
+        raise HTTPException(status_code=502, detail=AI_FAILED_MESSAGE)
 
     return ChatResponse(reply=reply.text, recommended_products=reply.recommended_products)
