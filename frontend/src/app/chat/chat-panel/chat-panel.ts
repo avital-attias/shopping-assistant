@@ -1,5 +1,6 @@
 import { Component, ElementRef, afterRenderEffect, inject, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 
 import { ChatStore, MAX_USER_TEXT_LENGTH } from '../../services/chat-store';
@@ -11,7 +12,7 @@ import { ChatStore, MAX_USER_TEXT_LENGTH } from '../../services/chat-store';
  */
 @Component({
   selector: 'app-chat-panel',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, MatIconModule],
   templateUrl: './chat-panel.html',
   styleUrl: './chat-panel.scss',
 })

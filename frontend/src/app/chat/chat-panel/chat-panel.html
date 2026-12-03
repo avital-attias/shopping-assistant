@@ -1,5 +1,8 @@
 <section class="chat">
-  <h2 class="title">עוזר הקניות</h2>
+  <h2 class="title">
+    <span class="avatar"><mat-icon>auto_awesome</mat-icon></span>
+    עוזר הקניות
+  </h2>
 
   <!-- #messages = a name for this element, so the class can scroll it (viewChild) -->
   <div class="messages" #messages aria-live="polite">
@@ -36,6 +39,8 @@
     <!-- [ngModel] shows the signal's value; (ngModelChange) writes every keystroke back into it -->
     <input type="text" name="draft" placeholder="כתבו מה אתם מחפשים" autocomplete="off"
            [maxlength]="maxLength" [ngModel]="draft()" (ngModelChange)="draft.set($event)" />
-    <button type="submit" [disabled]="store.isSending() || !draft().trim()">שליחה</button>
+    <button type="submit" aria-label="שליחה" [disabled]="store.isSending() || !draft().trim()">
+      <mat-icon>send</mat-icon>
+    </button>
   </form>
 </section>

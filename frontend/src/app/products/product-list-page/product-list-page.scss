@@ -6,20 +6,21 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 16px;
-  font-size: 0.95rem;
+  margin-bottom: 18px;
+  font-size: 1.35rem;
 
   .crumb {
     padding: 0;
     border: none;
     background: none;
     font: inherit;
-    color: var(--color-muted);
+    color: var(--color-text);
+    font-weight: 600;
     cursor: pointer;
 
     &.current {
       color: var(--color-text);
-      font-weight: 600;
+      font-weight: 500;
       cursor: default;
     }
   }
@@ -35,22 +36,26 @@
   gap: 8px;
 
   button {
-    padding: 6px 14px;
+    padding: 7px 16px;
     border: 1px solid var(--color-border);
     border-radius: 999px;
     background: var(--color-bg);
+    color: var(--color-muted);
     font: inherit;
     font-size: 0.9rem;
     cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 
     &:hover {
-      border-color: var(--color-text);
+      color: var(--color-text);
+      border-color: #d6d9e2;
     }
 
     &.active {
-      background: var(--color-text);
-      border-color: var(--color-text);
-      color: white;
+      background: var(--color-primary-soft);
+      border-color: var(--color-primary-soft);
+      color: var(--color-primary);
+      font-weight: 500;
     }
   }
 }
@@ -64,8 +69,8 @@
 // auto-fill: as many 200px+ columns as fit — 1 on a phone, 4–5 on a wide screen
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 20px;
 }
 
 .status {
