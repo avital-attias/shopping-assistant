@@ -16,17 +16,24 @@
 .logo {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 1.7rem;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: var(--color-logo);
+  gap: 10px;
 }
 
-.logo-icon {
-  width: 30px;
-  height: 30px;
-  font-size: 30px;
+.logo-mark {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 6px rgba(247, 112, 138, 0.25));
+}
+
+.logo-text {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1;
+
+  .kids { color: #f7708a; }   // soft coral
+  .shop { color: #5b7cf0; }   // soft blue — the site's main color
 }
 
 .nav {
@@ -56,8 +63,46 @@
 
 // margin-inline-start: auto pushes the cart to the far end — the LEFT side in RTL
 .cart {
+  position: relative;
   margin-inline-start: auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-bg);
   color: var(--color-text);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+
+  &:hover {
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary-soft);
+    color: var(--color-primary);
+  }
+
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+// The small number on the cart
+.cart-count {
+  position: absolute;
+  top: -3px;
+  inset-inline-end: -3px;   // the outer corner (left in RTL)
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #f7708a;
+  color: white;
+  font-size: 0.7rem;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
 }
 
 // Phones: smaller spacing so the logo, the 4 links and the cart fit the screen width
@@ -67,12 +112,13 @@
     padding: 0 12px;
   }
 
-  .logo {
-    font-size: 1.3rem;
+  .logo-text {
+    font-size: 1.25rem;
   }
 
-  .logo-icon {
-    display: none;
+  .logo-mark {
+    width: 32px;
+    height: 32px;
   }
 
   .nav {

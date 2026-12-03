@@ -1,8 +1,24 @@
 <header class="header">
   <!-- routerLink: navigates inside the app without reloading the page -->
-  <a class="logo" routerLink="/">
-    <mat-icon class="logo-icon">child_care</mat-icon>
-    KidsShop
+  <a class="logo" routerLink="/" aria-label="KidsShop — דף הבית">
+    <!-- The logo mark: a soft rounded bag with a heart. Inline SVG, so it is sharp at any size. -->
+    <svg class="logo-mark" viewBox="0 0 48 48" aria-hidden="true">
+      <defs>
+        <linearGradient id="logo-gradient" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#ff9a8b" />
+          <stop offset="1" stop-color="#f7708a" />
+        </linearGradient>
+      </defs>
+      <!-- the bag's handle -->
+      <path d="M17 17 V13 a7 7 0 0 1 14 0 V17" fill="none" stroke="#f7708a" stroke-width="3.2" stroke-linecap="round" />
+      <!-- the bag -->
+      <rect x="8" y="16" width="32" height="27" rx="9" fill="url(#logo-gradient)" />
+      <!-- the heart -->
+      <path d="M24 37 C17 32 15.5 29 15.5 26.5 a4.2 4.2 0 0 1 8.5 -1 a4.2 4.2 0 0 1 8.5 1 C32.5 29 31 32 24 37 Z" fill="#ffffff" />
+    </svg>
+
+    <!-- The name in two soft colors; dir="ltr" keeps "Kids" before "Shop" in the RTL page -->
+    <span class="logo-text" dir="ltr"><span class="kids">Kids</span><span class="shop">Shop</span></span>
   </a>
 
   <nav class="nav">
@@ -14,10 +30,13 @@
     }
   </nav>
 
-  <!-- The cart: only for the look for now (no cart yet), so it does nothing when clicked.
-       mat-icon-button = a round Material button; matBadge = the small number on it. -->
-  <button mat-icon-button class="cart" type="button" aria-label="סל הקניות"
-          matBadge="0" matBadgeSize="small" matBadgePosition="above before">
-    <mat-icon>shopping_bag</mat-icon>
+  <!-- The cart: only for the look for now (there is no cart yet), so it does nothing when clicked -->
+  <button class="cart" type="button" aria-label="סל הקניות">
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 8h12l-1 11.2a1.5 1.5 0 0 1-1.5 1.3h-7a1.5 1.5 0 0 1-1.5-1.3z" fill="none" stroke="currentColor"
+            stroke-width="1.7" stroke-linejoin="round" />
+      <path d="M9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+    </svg>
+    <span class="cart-count">0</span>
   </button>
 </header>

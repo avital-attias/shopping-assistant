@@ -1,8 +1,5 @@
 import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { MatBadgeModule } from '@angular/material/badge';
-import { MatButtonModule } from '@angular/material/button';
-import { MatIconModule } from '@angular/material/icon';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { catchError, of } from 'rxjs';
 
@@ -20,9 +17,8 @@ interface NavItem {
  */
 @Component({
   selector: 'app-header',
-  // Every directive the template uses must be imported here:
-  // routerLink / routerLinkActive, and Angular Material's icon, round button and badge
-  imports: [RouterLink, RouterLinkActive, MatIconModule, MatButtonModule, MatBadgeModule],
+  // Every directive the template uses must be imported here (routerLink, routerLinkActive)
+  imports: [RouterLink, RouterLinkActive],
   templateUrl: './header.html',
   styleUrl: './header.scss',
 })
