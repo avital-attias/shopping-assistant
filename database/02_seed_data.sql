@@ -116,6 +116,10 @@ FROM @Seed;
 
 SET IDENTITY_INSERT dbo.Products OFF;
 
+-- Every product has a drawn image in the Angular app: frontend/public/images/products/<id>.svg
+-- (made by database/generate_product_images.py). The path is relative to the site, so the browser loads it from Angular.
+UPDATE dbo.Products SET ImageUrl = CONCAT('/images/products/', Id, '.svg');
+
 -- Split 'size:stock,size:stock' into rows of ProductSizes
 INSERT INTO dbo.ProductSizes (ProductId, Size, SortOrder, Stock)
 SELECT  s.Id,
