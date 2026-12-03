@@ -5,7 +5,10 @@
   display: flex;
   flex-direction: column;
   background: var(--color-bg);
-  border-inline-start: 1px solid var(--color-border); // "inline-start" = the right side in RTL
+  // The dividing line between the chat and the products. The chat is on the right (RTL),
+  // so the line is on its LEFT side = "inline-end". A soft shadow makes the line a little clearer.
+  border-inline-end: 1px solid #dfe3ec;
+  box-shadow: -2px 0 10px rgba(30, 40, 70, 0.05);
 }
 
 .title {
@@ -29,10 +32,9 @@
   background: var(--color-primary-soft);
   color: var(--color-primary);
 
-  mat-icon {
+  svg {
     width: 20px;
     height: 20px;
-    font-size: 20px;
   }
 }
 
@@ -43,7 +45,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background: var(--color-bg-soft);
+  background: var(--color-bg-soft);   // the same background as the page
 }
 
 .bubble {
@@ -162,8 +164,10 @@
     cursor: pointer;
     transition: opacity 0.15s;
 
-    // The arrow points left — the direction text is sent in RTL
-    mat-icon {
+    // The plane is drawn pointing right; flipped, it points left (RTL)
+    svg {
+      width: 20px;
+      height: 20px;
       transform: scaleX(-1);
     }
 

@@ -31,7 +31,6 @@
             ],
             "styles": [
               "@fontsource-variable/rubik/index.css",
-              "material-symbols/outlined.css",
               "src/styles.scss"
             ]
           },

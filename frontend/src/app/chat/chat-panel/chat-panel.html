@@ -1,6 +1,12 @@
 <section class="chat">
   <h2 class="title">
-    <span class="avatar"><mat-icon>auto_awesome</mat-icon></span>
+    <span class="avatar">
+      <!-- A small chat bubble with sparkle dots (inline SVG: always sharp, no icon font needed) -->
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4.5 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" fill="currentColor" />
+        <circle cx="8.5" cy="11" r="1.3" fill="#fff" /><circle cx="12" cy="11" r="1.3" fill="#fff" /><circle cx="15.5" cy="11" r="1.3" fill="#fff" />
+      </svg>
+    </span>
     עוזר הקניות
   </h2>
 
@@ -40,7 +46,11 @@
     <input type="text" name="draft" placeholder="כתבו מה אתם מחפשים" autocomplete="off"
            [maxlength]="maxLength" [ngModel]="draft()" (ngModelChange)="draft.set($event)" />
     <button type="submit" aria-label="שליחה" [disabled]="store.isSending() || !draft().trim()">
-      <mat-icon>send</mat-icon>
+      <!-- A paper plane pointing left — the direction text is sent in RTL -->
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M21 4 3 11.5l6.5 2.2L12 20.5z" fill="currentColor" />
+        <path d="M21 4 9.5 13.7" stroke="#fff" stroke-width="1.4" stroke-linecap="round" />
+      </svg>
     </button>
   </form>
 </section>

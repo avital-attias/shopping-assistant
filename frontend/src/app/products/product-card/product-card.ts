@@ -1,6 +1,5 @@
 import { Component, computed, input } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { MatIconModule } from '@angular/material/icon';
 
 import { ProductSummary } from '../../models/product';
 
@@ -13,7 +12,7 @@ import { ProductSummary } from '../../models/product';
  */
 @Component({
   selector: 'app-product-card',
-  imports: [DecimalPipe, MatIconModule],
+  imports: [DecimalPipe],
   templateUrl: './product-card.html',
   styleUrl: './product-card.scss',
   // Adds the CSS class "recommended" to the <app-product-card> element itself
