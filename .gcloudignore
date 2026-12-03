@@ -1,0 +1,25 @@
+# Files that gcloud does NOT upload to Cloud Build when building the website image (the Dockerfile here).
+# Secrets never leave this computer:
+.env
+.env.*
+**/.env
+**/.env.*
+**/appsettings.Development.json
+
+# Not needed for the website image (the AI service is built from its own folder)
+ai-service/
+database/
+
+# Build outputs and packages — rebuilt in the cloud
+**/node_modules/
+**/dist/
+**/.angular/
+**/bin/
+**/obj/
+
+# Git and editors
+.git/
+.vs/
+.vscode/
+.idea/
+.gcloudignore

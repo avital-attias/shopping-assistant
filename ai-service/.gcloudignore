@@ -1,0 +1,10 @@
+# Files that gcloud does NOT upload to Cloud Build (like .gitignore, for "gcloud builds submit").
+# Most important: .env holds the Gemini key — it must never leave this computer.
+.env
+.env.*
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+tests/
+.gcloudignore
