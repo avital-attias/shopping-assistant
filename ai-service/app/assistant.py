@@ -28,6 +28,10 @@ MAX_TOOL_ROUNDS = 6
 RETRYABLE_STATUS_CODES = {429, 500, 503, 504}
 MAX_ATTEMPTS = 3
 
+# Gemini usually answers in about 1-2 seconds, but now and then a request gets stuck for 10-20 seconds.
+# If no answer arrived after this long, we send the same request again and take whichever answers first.
+HEDGE_AFTER_SECONDS = 3.0
+
 TOO_MANY_ROUNDS_REPLY = "סליחה, לא הצלחתי להשלים את החיפוש. אפשר לנסח את הבקשה שוב, אולי בקצרה יותר?"
 EMPTY_REPLY = "סליחה, לא הצלחתי לנסח תשובה. אפשר לנסות שוב?"
 
@@ -56,11 +60,13 @@ class ShoppingAssistant:
         model: str,
         dotnet_tools: DotnetToolsClient,
         retry_delay_seconds: float = 1.0,
+        hedge_after_seconds: float = HEDGE_AFTER_SECONDS,
     ) -> None:
         self._gemini = gemini
         self._model = model
         self._dotnet_tools = dotnet_tools
         self._retry_delay_seconds = retry_delay_seconds  # tests pass 0, so they don't wait
+        self._hedge_after_seconds = hedge_after_seconds  # tests pass a tiny value
         # The same settings for every call
         self._config = types.GenerateContentConfig(
             system_instruction=SYSTEM_PROMPT,
@@ -98,9 +104,7 @@ class ShoppingAssistant:
         """One call to Gemini, retried when Google is busy (wait 1s, then 2s)."""
         for attempt in range(1, MAX_ATTEMPTS + 1):
             try:
-                return await self._gemini.aio.models.generate_content(
-                    model=self._model, contents=contents, config=self._config,
-                )
+                return await self._generate_hedged(contents)
             except errors.APIError as error:
                 if error.code not in RETRYABLE_STATUS_CODES:
                     raise  # e.g. 400 / 403 — trying again would not help
@@ -108,3 +112,38 @@ class ShoppingAssistant:
                     raise AssistantBusyError() from error  # "from" keeps the original error (like InnerException)
                 await asyncio.sleep(self._retry_delay_seconds * attempt)
         raise AssertionError("unreachable")
+
+    async def _generate_hedged(self, contents: list[types.Content]) -> types.GenerateContentResponse:
+        """
+        One call to Gemini with a backup request (a "hedged request"):
+        if there is no answer after HEDGE_AFTER_SECONDS, the same request is sent again,
+        the first answer that arrives wins, and the other request is cancelled.
+        """
+        # create_task starts the call in the background right away (like Task.Run in C#)
+        tasks = [asyncio.create_task(self._call_gemini(contents))]
+        try:
+            # Wait for the first request, but at most HEDGE_AFTER_SECONDS (it keeps running after that)
+            done, _ = await asyncio.wait(tasks, timeout=self._hedge_after_seconds)
+            if not done:
+                tasks.append(asyncio.create_task(self._call_gemini(contents)))  # the backup request
+
+            # as_completed gives the requests in the order they finish (like Task.WhenAny in a loop).
+            # The first success is returned; if one fails, we still wait for the other.
+            last_error: Exception | None = None
+            for finished in asyncio.as_completed(tasks):
+                try:
+                    return await finished
+                except Exception as error:
+                    last_error = error
+            raise last_error  # both failed: the retry loop in _generate decides what to do
+        finally:
+            # Runs on every way out (like finally in C#): stop the request that is still running,
+            # so it does not keep a connection open. cancel() does nothing to a task that already finished.
+            for task in tasks:
+                task.cancel()
+
+    async def _call_gemini(self, contents: list[types.Content]) -> types.GenerateContentResponse:
+        """A single request to Gemini."""
+        return await self._gemini.aio.models.generate_content(
+            model=self._model, contents=contents, config=self._config,
+        )

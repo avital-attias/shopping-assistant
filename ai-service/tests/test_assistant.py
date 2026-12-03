@@ -29,9 +29,19 @@ class FakeGemini:
     async def _generate_content(self, model, contents, config):
         self.calls.append(list(contents))  # a copy: the assistant keeps appending to its list
         step = self.script.pop(0)
+        if isinstance(step, Slow):
+            await asyncio.sleep(step.seconds)  # a request that is "stuck" for a while
+            step = step.step
         if isinstance(step, Exception):
             raise step
         return step
+
+
+class Slow:
+    """A script step that answers only after some seconds (a request stuck at Google)."""
+    def __init__(self, seconds, step):
+        self.seconds = seconds
+        self.step = step
 
 
 class FakeDotnetTools:
@@ -67,7 +77,9 @@ QUESTION = [{"role": "user", "text": "נעלי ספורט מידה 38 עד 300"}
 
 def make_assistant(script, matches=SHOES):
     gemini = FakeGemini(script)
-    assistant = ShoppingAssistant(gemini, "test-model", FakeDotnetTools(matches), retry_delay_seconds=0)
+    assistant = ShoppingAssistant(
+        gemini, "test-model", FakeDotnetTools(matches), retry_delay_seconds=0, hedge_after_seconds=0.05,
+    )
     return assistant, gemini
 
 
@@ -148,3 +160,33 @@ def test_a_non_retryable_error_is_raised_at_once():
         raise AssertionError("expected ClientError")
     except errors.ClientError:
         assert len(gemini.calls) == 1
+
+
+def test_a_stuck_request_gets_a_backup_and_the_faster_answer_wins():
+    # The first request is stuck for 5 seconds; after 0.05s a backup request is sent and answers at once
+    assistant, gemini = make_assistant([Slow(5, text_answer("תשובה איטית")), text_answer("תשובה מהירה")])
+
+    async def timed_answer():
+        loop = asyncio.get_running_loop()
+        start = loop.time()
+        reply = await assistant.answer(QUESTION)
+        return reply, loop.time() - start
+
+    reply, seconds = asyncio.run(timed_answer())
+    assert reply.text == "תשובה מהירה"
+    assert len(gemini.calls) == 2
+    assert seconds < 1  # we did not wait for the stuck request (it was cancelled)
+
+
+def test_a_fast_answer_sends_no_backup_request():
+    assistant, gemini = make_assistant([text_answer("מהר")])
+    asyncio.run(assistant.answer(QUESTION))
+    assert len(gemini.calls) == 1
+
+
+def test_if_the_backup_fails_the_first_request_can_still_win():
+    # Backup request fails at once (busy), the original answers a moment later
+    assistant, gemini = make_assistant([Slow(0.2, text_answer("הראשונה הצליחה")), busy_error()])
+    reply = asyncio.run(assistant.answer(QUESTION))
+    assert reply.text == "הראשונה הצליחה"
+    assert len(gemini.calls) == 2
