@@ -2,21 +2,29 @@
 @let p = product();
 
 <article class="card">
-  <!-- No real images in the catalog yet: a colored placeholder per category -->
   <div class="image" [attr.data-category]="p.categoryCode">
-    <span>{{ p.subCategory }}</span>
+    @if (p.imageUrl) {
+      <!-- loading="lazy": the browser loads the image only when the card scrolls into view -->
+      <img [src]="p.imageUrl" [alt]="p.name" loading="lazy" />
+    } @else {
+      <!-- No image for this product: a soft placeholder with the sub-category name -->
+      <span class="placeholder">{{ p.subCategory }}</span>
+    }
 
     @if (p.isOnSale) {
       <span class="badge sale">מבצע</span>
     }
     @if (recommended()) {
-      <span class="badge recommended">מומלץ ע"י העוזר</span>
+      <span class="badge recommended">
+        <mat-icon>auto_awesome</mat-icon>
+        מומלץ ע"י העוזר
+      </span>
     }
   </div>
 
   <div class="body">
-    <h3 class="name">{{ p.name }}</h3>
     <div class="brand">{{ p.brand }}</div>
+    <h3 class="name">{{ p.name }}</h3>
 
     <div class="price">
       <!-- "number" pipe formats the number: 249.00 → 249 -->

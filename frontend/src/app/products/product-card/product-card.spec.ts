@@ -54,6 +54,16 @@ describe('ProductCard', () => {
     expect(el.querySelector('.badge.sale')).not.toBeNull();
   });
 
+  it('shows the product image, or a placeholder when there is none', async () => {
+    let el = await render(makeProduct({ imageUrl: '/images/products/1.svg' }));
+    expect(el.querySelector('img')?.getAttribute('src')).toBe('/images/products/1.svg');
+    expect(el.querySelector('img')?.getAttribute('alt')).toBe('נעל ריצה לייט');
+
+    el = await render(makeProduct({ imageUrl: null }));
+    expect(el.querySelector('img')).toBeNull();
+    expect(el.querySelector('.placeholder')?.textContent).toContain('נעלי ספורט');
+  });
+
   it('shows "אזל מהמלאי" when no size is in stock', async () => {
     const el = await render(makeProduct({ availableSizes: [] }));
     expect(el.querySelector('.out-of-stock')?.textContent).toContain('אזל מהמלאי');

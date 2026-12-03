@@ -5,16 +5,20 @@
   border-radius: var(--radius);
   overflow: hidden;
   background: var(--color-bg);
-  transition: box-shadow 0.15s, border-color 0.15s;
+  box-shadow: var(--shadow-soft);
+  transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
 
+  // A gentle lift on hover
   &:hover {
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-3px);
   }
 }
 
 // Set by host: { '[class.recommended]': ... } in product-card.ts
 :host(.recommended) {
-  border: 2px solid var(--color-primary);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft), var(--shadow-soft);
 }
 
 .image {
@@ -23,53 +27,88 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--color-muted);
-  font-size: 0.95rem;
   background: var(--color-bg-soft);
 
-  // A soft color per category (the attribute is set in the template)
-  &[data-category='shoes'] { background: #eef2f7; }
-  &[data-category='kids'] { background: #fdf6e3; }
-  &[data-category='babies'] { background: #fceff3; }
+  // A soft color per category (the attribute is set in the template) — seen while the image loads
+  &[data-category='shoes'] { background: #eef3fb; }
+  &[data-category='kids'] { background: #fdf7ea; }
+  &[data-category='babies'] { background: #fcf0f4; }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+  }
+
+  .placeholder {
+    color: var(--color-muted);
+    font-size: 0.95rem;
+  }
+}
+
+// The image zooms in slightly when the card is hovered
+:host(:hover) .image img {
+  transform: scale(1.04);
 }
 
 .badge {
   position: absolute;
-  top: 8px;
-  padding: 3px 8px;
+  top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
   border-radius: 999px;
   font-size: 0.75rem;
-  font-weight: 600;
-  color: white;
+  font-weight: 500;
+  backdrop-filter: blur(4px);
 
   // inset-inline-start = right side in RTL, end = left side
-  &.sale { inset-inline-start: 8px; background: var(--color-sale); }
-  &.recommended { inset-inline-end: 8px; background: var(--color-primary); }
+  &.sale {
+    inset-inline-start: 10px;
+    background: var(--color-sale-soft);
+    color: var(--color-sale);
+  }
+
+  &.recommended {
+    inset-inline-end: 10px;
+    background: var(--color-primary);
+    color: white;
+  }
+
+  mat-icon {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+  }
 }
 
 .body {
-  padding: 12px 14px 14px;
-}
-
-.name {
-  margin: 0 0 2px;
-  font-size: 1rem;
-  font-weight: 600;
+  padding: 14px 16px 16px;
 }
 
 .brand {
   color: var(--color-muted);
-  font-size: 0.85rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.3px;
+}
+
+.name {
+  margin: 2px 0 0;
+  font-size: 1rem;
+  font-weight: 500;
 }
 
 .price {
-  margin-top: 8px;
+  margin-top: 10px;
   display: flex;
   align-items: baseline;
   gap: 8px;
 
   .final {
-    font-weight: 700;
+    font-size: 1.1rem;
+    font-weight: 600;
     &.on-sale { color: var(--color-sale); }
   }
 
@@ -83,7 +122,7 @@
 .sizes {
   margin-top: 4px;
   color: var(--color-muted);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
 
   .out-of-stock { color: var(--color-sale); }
 }
