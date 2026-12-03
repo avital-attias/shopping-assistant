@@ -52,7 +52,7 @@ export class ProductListPage {
   /**
    * Which field the filter buttons group by:
    * a category page → sub-category (נעלי ספורט, מגפיים…)
-   * the sale page   → category (הנעלה, ילדים, תינוקות) — sub-category names repeat across categories
+   * the sale page   → category (נעלי ילדים, בגדי ילדים, תינוקות) — sub-category names repeat across categories
    */
   private readonly groupOf = computed<(p: ProductSummary) => string>(() =>
     this.onSale() ? (p) => p.categoryName : (p) => p.subCategory,

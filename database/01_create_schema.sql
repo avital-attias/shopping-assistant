@@ -19,7 +19,7 @@ DROP TABLE IF EXISTS dbo.Categories;
 GO
 
 /* ---------------------------------------------------------------------
-   Categories — the top-level store sections (shoes, kids, babies)
+   Categories — the top-level store sections (kids shoes, kids clothes, babies)
    Code  = stable English key used by the code / AI tools
    Name  = Hebrew display name shown in the UI
    --------------------------------------------------------------------- */
@@ -41,7 +41,7 @@ CREATE TABLE dbo.Products (
     SubCategory  NVARCHAR(50)   NOT NULL,          -- e.g. N'נעלי ספורט', N'חולצות'
     Name         NVARCHAR(100)  NOT NULL,
     Brand        NVARCHAR(50)   NOT NULL,
-    Gender       NVARCHAR(20)   NOT NULL,          -- נשים / גברים / בנים / בנות / ילדים / יוניסקס
+    Gender       NVARCHAR(20)   NOT NULL,          -- בנים / בנות / יוניסקס
     Color        NVARCHAR(30)   NOT NULL,
     Price        DECIMAL(10,2)  NOT NULL,
     SalePrice    DECIMAL(10,2)  NULL,              -- NULL = not on sale
@@ -57,7 +57,7 @@ GO
 /* ---------------------------------------------------------------------
    ProductSizes — which sizes exist for each product and how many are
    in stock. Size is text because sizes differ by category:
-     shoes  -> '38', '42'
+     shoes  -> '22', '34'   (European kids shoe sizes)
      kids   -> '3-4', '7-8'   (age in years)
      babies -> '0-3M', '6-12M' (age in months), 'אחידה' = one size
    SortOrder keeps sizes in a natural order for display.

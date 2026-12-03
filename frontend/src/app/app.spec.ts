@@ -30,16 +30,16 @@ describe('App', () => {
     TestBed.inject(HttpTestingController)
       .expectOne(`${environment.apiUrl}/categories`)
       .flush([
-        { id: 1, code: 'shoes', name: 'הנעלה', productCount: 17 },
-        { id: 2, code: 'kids', name: 'ילדים', productCount: 17 },
+        { id: 1, code: 'shoes', name: 'נעלי ילדים', productCount: 17 },
+        { id: 2, code: 'kids', name: 'בגדי ילדים', productCount: 17 },
         { id: 3, code: 'babies', name: 'תינוקות', productCount: 16 },
       ]);
     await fixture.whenStable();
 
     const page = fixture.nativeElement as HTMLElement;
-    expect(page.querySelector('.logo')?.textContent).toContain('SHOP');
+    expect(page.querySelector('.logo')?.textContent).toContain('KidsShop');
     const links = Array.from(page.querySelectorAll('.nav a')).map((a) => a.textContent?.trim());
-    expect(links).toEqual(['הנעלה', 'ילדים', 'תינוקות', 'מבצעים']);
+    expect(links).toEqual(['נעלי ילדים', 'בגדי ילדים', 'תינוקות', 'מבצעים']);
     expect(page.querySelector('.chat .title')?.textContent).toContain('עוזר הקניות');
   });
 });

@@ -6,7 +6,7 @@ export interface Category {
   id: number;
   /** Stable English key, e.g. "shoes" — used in URLs. */
   code: string;
-  /** Hebrew display name, e.g. "הנעלה". */
+  /** Hebrew display name, e.g. "נעלי ילדים". */
   name: string;
   productCount: number;
 }

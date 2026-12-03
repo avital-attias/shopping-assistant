@@ -10,7 +10,7 @@ GO
 
 /* 1) The example from the assignment:
       "אני מחפשת נעלי ספורט במידה 38 עד 300 ש"ח"
-      Expected: exactly 2 rows — נעל ריצה לייט (249), נעל אימון פלקס (289) */
+      Expected: exactly 2 rows — נעל אימון פלקס ג'וניור (229), נעל ריצה ג'וניור (249) */
 SELECT  p.Id, p.Name, p.Brand, p.Color, p.Price, p.SalePrice, p.FinalPrice, ps.Size, ps.Stock
 FROM    dbo.Products p
 JOIN    dbo.Categories c    ON c.Id = p.CategoryId
@@ -53,8 +53,8 @@ WHERE   c.Code = 'babies' AND ps.Size = N'6-12M' AND ps.Stock > 0 AND p.FinalPri
 ORDER BY p.FinalPrice;
 
 /* 5) A search that should return NOTHING (assistant must say so honestly):
-      boots in size 46 */
+      boots in size 40 (kids shoes go up to size 38) */
 SELECT  p.Name, ps.Size, ps.Stock
 FROM    dbo.Products p
 JOIN    dbo.ProductSizes ps ON ps.ProductId = p.Id
-WHERE   p.SubCategory = N'מגפיים' AND ps.Size = N'46' AND ps.Stock > 0;
+WHERE   p.SubCategory = N'מגפיים' AND ps.Size = N'40' AND ps.Stock > 0;

@@ -64,7 +64,7 @@ SEARCH_PRODUCTS = types.FunctionDeclaration(
             },
             "gender": {
                 "type": "string",
-                "description": "Exact gender from get_catalog_options, e.g. 'נשים', 'בנות'. Unisex products always match too.",
+                "description": "Exact gender from get_catalog_options, e.g. 'בנים', 'בנות'. Unisex products always match too.",
             },
             "onSaleOnly": {
                 "type": "boolean",

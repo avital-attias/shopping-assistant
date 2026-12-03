@@ -6,7 +6,7 @@ using ShopApi.Dtos;
 namespace ShopApi.Controllers;
 
 /// <summary>
-/// Store categories (הנעלה, ילדים, תינוקות).
+/// Store categories (נעלי ילדים, בגדי ילדים, תינוקות).
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]

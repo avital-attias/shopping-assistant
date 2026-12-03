@@ -31,7 +31,7 @@ public record SearchProductsRequest
 
     public string? Color { get; init; }
 
-    /// <summary>"נשים", "גברים", "בנות"… Unisex products (יוניסקס) always match too.</summary>
+    /// <summary>"בנים" or "בנות". Unisex products (יוניסקס) always match too.</summary>
     public string? Gender { get; init; }
 
     /// <summary>true = only products on sale.</summary>
