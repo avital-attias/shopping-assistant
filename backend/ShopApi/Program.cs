@@ -20,12 +20,23 @@ builder.Services.AddScoped<ProductSearchService>();
 // ("AiService:BaseUrl"), so the cloud address is set with an environment variable — no code change.
 var aiServiceUrl = builder.Configuration["AiService:BaseUrl"]
     ?? throw new InvalidOperationException("Missing configuration: AiService:BaseUrl");
-builder.Services.AddHttpClient<AiServiceClient>(client =>
+var aiServiceClient = builder.Services.AddHttpClient<AiServiceClient>(client =>
 {
     client.BaseAddress = new Uri(aiServiceUrl.TrimEnd('/') + "/");
     // Longer than the AI service needs in the worst case (Gemini retries), shorter than "forever"
     client.Timeout = TimeSpan.FromSeconds(90);
 });
+
+// In the cloud the AI service is private: every request to it needs a Google identity token.
+// Turned on only by configuration (AiService__UseGoogleIdentityToken=true in Cloud Run),
+// so locally nothing changes — there is no Google metadata server on this computer.
+if (builder.Configuration.GetValue<bool>("AiService:UseGoogleIdentityToken"))
+{
+    // The token's "audience" is the AI service's address, e.g. https://ai-service-xxxx.run.app
+    var audience = aiServiceUrl.TrimEnd('/');
+    aiServiceClient.AddHttpMessageHandler(services =>
+        new GoogleIdentityTokenHandler(services.GetRequiredService<IHttpClientFactory>(), audience));
+}
 
 // CORS: which websites (origins) may call this API from a browser.
 // The list comes from configuration ("Cors:AllowedOrigins"), so the cloud
