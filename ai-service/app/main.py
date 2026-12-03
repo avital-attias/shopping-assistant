@@ -87,5 +87,10 @@ async def chat(body: ChatRequest, request: Request) -> ChatResponse:
         # log it for us, and give the customer an orderly message instead of a 500 crash.
         logger.error("Gemini request failed: %s %s", error.code, error.status)
         raise HTTPException(status_code=502, detail=AI_FAILED_MESSAGE)
+    except Exception:
+        # Anything unexpected (e.g. Gemini cannot be reached: a network or certificate error).
+        # logger.exception writes the full error to the log; the customer gets a Hebrew message, not a 500.
+        logger.exception("Chat request failed")
+        raise HTTPException(status_code=502, detail=AI_FAILED_MESSAGE)
 
     return ChatResponse(reply=reply.text, recommended_products=reply.recommended_products)

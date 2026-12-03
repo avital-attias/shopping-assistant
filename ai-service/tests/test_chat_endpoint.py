@@ -75,6 +75,14 @@ def test_any_other_gemini_error_returns_502_instead_of_crashing():
     assert response.json()["detail"] == AI_FAILED_MESSAGE
 
 
+def test_an_unexpected_error_returns_502_instead_of_crashing():
+    # e.g. Gemini cannot be reached because of a certificate error on this machine
+    use_assistant(FakeAssistant(error=RuntimeError("CERTIFICATE_VERIFY_FAILED")))
+    response = client.post("/chat", json=QUESTION)
+    assert response.status_code == 502
+    assert response.json()["detail"] == AI_FAILED_MESSAGE
+
+
 def test_invalid_requests_are_rejected_before_the_assistant_runs():
     fake = use_assistant(FakeAssistant(AssistantReply(text="x", recommended_products=[])))
     invalid_bodies = [
