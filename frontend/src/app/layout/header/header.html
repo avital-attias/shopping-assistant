@@ -1,6 +1,9 @@
 <header class="header">
   <!-- routerLink: navigates inside the app without reloading the page -->
-  <a class="logo" routerLink="/">KidsShop</a>
+  <a class="logo" routerLink="/">
+    <mat-icon class="logo-icon">child_care</mat-icon>
+    KidsShop
+  </a>
 
   <nav class="nav">
     <!-- @for repeats the <a> for each item ("track" = a unique key, so Angular knows what changed).
@@ -10,4 +13,11 @@
     <a [routerLink]="item.link" routerLinkActive="active">{{ item.label }}</a>
     }
   </nav>
+
+  <!-- The cart: only for the look for now (no cart yet), so it does nothing when clicked.
+       mat-icon-button = a round Material button; matBadge = the small number on it. -->
+  <button mat-icon-button class="cart" type="button" aria-label="סל הקניות"
+          matBadge="0" matBadgeSize="small" matBadgePosition="above before">
+    <mat-icon>shopping_bag</mat-icon>
+  </button>
 </header>
