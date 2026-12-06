@@ -1,7 +1,7 @@
 ﻿/* =====================================================================
    02_seed_data.sql
    Fills ShopDb with the KidsShop demo catalog: 3 categories, 50 products —
-   kids shoes, kids clothes and baby clothes (no adult products).
+   kids shoes, kids clothes and baby clothes.
    Run AFTER 01_create_schema.sql. Safe to re-run (clears data first).
 
    How sizes are written below:
@@ -23,10 +23,11 @@ GO
 
 SET NOCOUNT ON;
 
-DELETE FROM dbo.ProductSizes;
+-- TRUNCATE also resets the IDENTITY counter, so ProductSizes ids start at 1 on every run
+-- (no table references ProductSizes, so TRUNCATE is allowed; Products/Categories are referenced, so they use DELETE)
+TRUNCATE TABLE dbo.ProductSizes;
 DELETE FROM dbo.Products;
 DELETE FROM dbo.Categories;
-DBCC CHECKIDENT ('dbo.ProductSizes', RESEED, 0) WITH NO_INFOMSGS;
 GO
 
 /* ------------------------------ Categories ------------------------------ */
