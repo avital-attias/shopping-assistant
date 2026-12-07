@@ -34,8 +34,12 @@ public class ProductSearchService(ShopDbContext db)
         var genders = await db.Products.Select(p => p.Gender).Distinct().OrderBy(g => g).ToListAsync(ct);
         var colors = await db.Products.Select(p => p.Color).Distinct().OrderBy(c => c).ToListAsync(ct);
         var brands = await db.Products.Select(p => p.Brand).Distinct().OrderBy(b => b).ToListAsync(ct);
-        var minPrice = await db.Products.MinAsync(p => p.FinalPrice, ct);
-        var maxPrice = await db.Products.MaxAsync(p => p.FinalPrice, ct);
+
+        // The price range of every category, in one GROUP BY query
+        var prices = await db.Products
+            .GroupBy(p => p.Category.Code)
+            .Select(g => new { Code = g.Key, Min = g.Min(p => p.FinalPrice), Max = g.Max(p => p.FinalPrice) })
+            .ToDictionaryAsync(x => x.Code, ct);
 
         // Sorting sizes naturally needs C# logic, so it happens in memory after the query.
         return new CatalogOptionsDto(
@@ -43,13 +47,13 @@ public class ProductSearchService(ShopDbContext db)
                 c.Code,
                 c.Name,
                 subCategories.Where(x => x.Code == c.Code).Select(x => x.SubCategory).Order().ToList(),
-                SizeOrder.Sort(sizes.Where(x => x.Code == c.Code).Select(x => x.Size)).ToList()))
+                SizeOrder.Sort(sizes.Where(x => x.Code == c.Code).Select(x => x.Size)).ToList(),
+                prices.GetValueOrDefault(c.Code)?.Min ?? 0,     // 0 = a category with no products yet
+                prices.GetValueOrDefault(c.Code)?.Max ?? 0))
                 .ToList(),
             genders,
             colors,
-            brands,
-            minPrice,
-            maxPrice);
+            brands);
     }
 
     /// <summary>

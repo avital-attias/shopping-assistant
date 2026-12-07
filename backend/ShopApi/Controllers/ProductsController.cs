@@ -21,7 +21,7 @@ public class ProductsController(ShopDbContext db) : ControllerBase
         [FromQuery] bool? onSale,
         CancellationToken ct)
     {
-        // IQueryable: nothing runs yet — we only build up the query.
+        // IQueryable: nothing runs yet — only build up the query...
         var query = db.Products.AsQueryable();
 
         // Optional filters are added only when the parameter was sent.

@@ -15,8 +15,8 @@ from google.genai import types
 GET_CATALOG_OPTIONS = types.FunctionDeclaration(
     name="get_catalog_options",
     description=(
-        "Returns what the store sells: categories (code, name, sub-categories, sizes), "
-        "genders, colors, brands and the price range. "
+        "Returns what the store sells: categories (code, name, sub-categories, sizes, price range), "
+        "genders, colors and brands. "
         "Call it before searching, so the filters use exact values that exist in the store "
         "(for example, the customer writes 'סניקרס' but the sub-category is 'נעלי ספורט')."
     ),

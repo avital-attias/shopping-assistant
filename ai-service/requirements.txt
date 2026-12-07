@@ -1,4 +1,4 @@
-# Python packages for the AI service (like PackageReference in a .csproj).
+# Python packages for the AI service
 # Install with:  .venv\Scripts\pip install -r requirements.txt
 # "==" pins an exact version, so every machine (and the cloud) installs the same thing.
 fastapi==0.165.0            # web API framework (like ASP.NET Core)

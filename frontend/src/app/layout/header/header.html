@@ -22,8 +22,6 @@
   </a>
 
   <nav class="nav">
-    <!-- @for repeats the <a> for each item ("track" = a unique key, so Angular knows what changed).
-         navItems is a Signal, so we read it by calling it: navItems() -->
     @for (item of navItems(); track item.link) {
     <!-- routerLinkActive adds the CSS class "active" while this link's page is open -->
     <a [routerLink]="item.link" routerLinkActive="active">{{ item.label }}</a>

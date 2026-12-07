@@ -119,7 +119,6 @@ class ShoppingAssistant:
         if there is no answer after HEDGE_AFTER_SECONDS, the same request is sent again,
         the first answer that arrives wins, and the other request is cancelled.
         """
-        # create_task starts the call in the background right away (like Task.Run in C#)
         tasks = [asyncio.create_task(self._call_gemini(contents))]
         try:
             # Wait for the first request, but at most HEDGE_AFTER_SECONDS (it keeps running after that)
@@ -137,7 +136,7 @@ class ShoppingAssistant:
                     last_error = error
             raise last_error  # both failed: the retry loop in _generate decides what to do
         finally:
-            # Runs on every way out (like finally in C#): stop the request that is still running,
+            # Runs on every way out: stop the request that is still running,
             # so it does not keep a connection open. cancel() does nothing to a task that already finished.
             for task in tasks:
                 task.cancel()

@@ -40,10 +40,8 @@
     }
   </div>
 
-  <!-- (ngSubmit) runs on Enter and on the button click -->
   <form class="input-row" (ngSubmit)="send()">
-    <!-- [ngModel] shows the signal's value; (ngModelChange) writes every keystroke back into it -->
-    <input type="text" name="draft" placeholder="כתבו מה אתם מחפשים" autocomplete="off"
+   <input type="text" name="draft" placeholder="כתבו מה אתם מחפשים" autocomplete="off"
            [maxlength]="maxLength" [ngModel]="draft()" (ngModelChange)="draft.set($event)" />
     <button type="submit" aria-label="שליחה" [disabled]="store.isSending() || !draft().trim()">
       <!-- A paper plane pointing left — the direction text is sent in RTL -->

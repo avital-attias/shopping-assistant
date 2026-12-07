@@ -1,7 +1,5 @@
 """
 The system prompt: fixed instructions Gemini gets before every conversation
-(like the job description of a new employee — the same for every customer).
-
 It is in Hebrew because the conversation is in Hebrew: the model's answers sound more natural.
 The tool names inside it must match the declarations in app/tools.py (a test checks this).
 """

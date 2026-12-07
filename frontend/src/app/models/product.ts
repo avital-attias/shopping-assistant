@@ -12,7 +12,7 @@ export interface ProductSummary {
   categoryName: string;
   subCategory: string;
   price: number;
-  /** null when the product is not on sale (decimal? in C#). */
+  /** null when the product is not on sale. */
   salePrice: number | null;
   /** What the customer pays: salePrice if on sale, otherwise price. */
   finalPrice: number;

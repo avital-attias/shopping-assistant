@@ -26,10 +26,7 @@ public class ShopDbContext(DbContextOptions<ShopDbContext> options) : DbContext(
         {
             e.Property(p => p.Price).HasPrecision(10, 2);
             e.Property(p => p.SalePrice).HasPrecision(10, 2);
-
-            // Calculated by SQL Server; EF reads it but never writes it
-            e.Property(p => p.FinalPrice)
-             .HasPrecision(10, 2)
+            e.Property(p => p.FinalPrice).HasPrecision(10, 2)
              .HasComputedColumnSql("COALESCE([SalePrice], [Price])", stored: true);
 
             e.HasMany(p => p.Sizes)

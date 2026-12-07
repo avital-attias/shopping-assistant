@@ -1,5 +1,5 @@
 """
-The shapes of POST /chat (like DTO records in .NET).
+The shapes of POST /chat
 
 Pydantic checks every request against these classes before our code runs
 (like [Required] / [MaxLength] + automatic 400 in ASP.NET Core) — FastAPI returns 422 if they fail.

@@ -6,8 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <!-- Turn the /// <summary> comments into documentation that OpenAPI (and Scalar) shows -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <!-- CS1591 = "missing XML comment" — don't warn for every class without a comment -->
-    <NoWarn>$(NoWarn);1591</NoWarn>
+    <!-- CS1591 = class without an XML comment; CS1573 = only some parameters documented. We document only what the name does not explain -->
+    <NoWarn>$(NoWarn);1591;1573</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

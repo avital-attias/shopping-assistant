@@ -6,16 +6,13 @@ namespace ShopApi.Models;
 public class Product
 {
     public int Id { get; set; }
-
     public int CategoryId { get; set; }
     public Category Category { get; set; } = null!;
-
     public string SubCategory { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string Brand { get; set; } = string.Empty;
     public string Gender { get; set; } = string.Empty;
     public string Color { get; set; } = string.Empty;
-
     public decimal Price { get; set; }
 
     /// <summary>Sale price, or null when the product is not on sale.</summary>

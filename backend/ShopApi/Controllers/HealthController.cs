@@ -10,7 +10,7 @@ namespace ShopApi.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/[controller]")]
-public class HealthController(ShopDbContext db) : ControllerBase
+public class HealthController(ShopDbContext db, ILogger<HealthController> logger) : ControllerBase
 {
     // GET /api/health
     [HttpGet]
@@ -33,11 +33,14 @@ public class HealthController(ShopDbContext db) : ControllerBase
         }
         catch (Exception ex)
         {
+            // The details go to the server log only — the error text may name the DB server or its address,
+            // and this endpoint is public
+            logger.LogError(ex, "Health check failed: the database is unreachable");
+
             return StatusCode(StatusCodes.Status503ServiceUnavailable, new
             {
                 status = "unhealthy",
-                database = "unreachable",
-                error = ex.Message
+                database = "unreachable"
             });
         }
     }

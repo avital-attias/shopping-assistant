@@ -67,7 +67,6 @@ class ToolExecutor:
     def _recommend_products(self, args: dict[str, Any]) -> dict[str, Any]:
         requested = [int(product_id) for product_id in args.get("productIds", [])]
 
-        # dict.fromkeys removes duplicates and keeps the order (like .Distinct() in LINQ)
         unique = list(dict.fromkeys(requested))
         accepted = [product_id for product_id in unique if product_id in self._found_products][:MAX_RECOMMENDATIONS]
         rejected = [product_id for product_id in unique if product_id not in self._found_products]

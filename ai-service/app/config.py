@@ -27,6 +27,4 @@ class Settings(BaseSettings):
     # How to load the values: also read the .env file (if it exists).
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
 
-
-# One shared instance for the whole service (like a Singleton in DI)
 settings = Settings()

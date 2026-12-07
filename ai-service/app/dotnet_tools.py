@@ -13,7 +13,6 @@ class DotnetToolsClient:
 
     def __init__(self, http: httpx.AsyncClient) -> None:
         # The HTTP client is created once for the whole service and passed in
-        # (dependency injection — like an HttpClient from IHttpClientFactory in .NET).
         self._http = http
 
     async def get_catalog_options(self) -> dict[str, Any]:

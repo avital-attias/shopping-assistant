@@ -5,7 +5,7 @@ Run it with:  .venv\\Scripts\\uvicorn app.main:app --port 8000
 
 import logging
 import ssl
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 import httpx
@@ -23,12 +23,11 @@ BUSY_MESSAGE = "העוזר עמוס כרגע, נסו שוב בעוד רגע."
 DOTNET_DOWN_MESSAGE = "לא ניתן לגשת כרגע לנתוני החנות, נסו שוב בעוד רגע."
 AI_FAILED_MESSAGE = "לא הצלחנו לעבד את הבקשה, נסו לנסח אותה מחדש."
 
-# Writes to the service's log (like ILogger<T> in .NET)
 logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     """Runs once when the service starts (before "yield") and once when it stops (after "yield")."""
     # One HTTP client for the whole service: it keeps connections to .NET open and reuses them.
     # base_url: every request path is added to it ("/tools/x" → http://localhost:5280/api/tools/x).
@@ -56,8 +55,6 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await gemini.aio.aclose()  # close Gemini's connections when the service stops
     # Leaving "async with" closes the HTTP client and its connections.
 
-
-# The web application object (like "var app = builder.Build();")
 app = FastAPI(title="Shopping Assistant AI Service", lifespan=lifespan)
 
 
